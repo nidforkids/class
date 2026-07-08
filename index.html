@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NID For Kids｜請假・補課系統</title>
+<meta name="description" content="NID For Kids 學員請假與補課申請系統">
+<style>
+/* ═══════════ 品牌色（黃黑，與 NID RUN CLUB 一致）═══════════ */
+:root{
+  --navy:#141414;        /* 主黑 */
+  --sun:#FFD400;         /* 品牌黃 */
+  --coral:#FF5A45;       /* 警示色 */
+  --sky:#F4F4F0;         /* 底色 */
+  --white:#FFFFFF;
+  --green:#2FA36B;
+  --grey:#8C8C85;
+  --line:#E2E2DC;
+  --radius:16px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  background:var(--sky);color:var(--navy);line-height:1.6;
+  min-height:100vh;padding-bottom:60px;
+}
+.wrap{max-width:520px;margin:0 auto;padding:0 16px}
+
+/* ── Header ── */
+header{
+  background:var(--navy);color:#fff;padding:28px 0 64px;
+  border-radius:0 0 32px 32px;position:relative;overflow:hidden;
+}
+header::after{
+  content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;
+  background:var(--sun);border-radius:50%;opacity:.22;
+}
+.brand{font-size:13px;letter-spacing:3px;color:var(--sun);font-weight:700}
+h1{font-size:26px;font-weight:900;margin-top:6px}
+.sub{font-size:13px;color:#B5B5AD;margin-top:4px}
+
+/* ── Tabs ── */
+.tabs{
+  display:flex;background:var(--white);border-radius:99px;padding:5px;
+  margin-top:-32px;position:relative;box-shadow:0 6px 20px rgba(27,42,74,.12);
+}
+.tab{
+  flex:1;text-align:center;padding:12px 0;border-radius:99px;font-size:16px;
+  font-weight:700;color:var(--grey);cursor:pointer;border:none;background:none;
+  transition:all .2s;
+}
+.tab.active{background:var(--sun);color:var(--navy)}
+
+/* ── Card / Form ── */
+.card{
+  background:var(--white);border-radius:var(--radius);padding:22px 18px;
+  margin-top:16px;box-shadow:0 2px 12px rgba(27,42,74,.06);
+}
+.rules{font-size:13px}
+.rules li{margin:6px 0 6px 2px;list-style:none;padding-left:22px;position:relative;color:#51607A;font-size:13.5px}
+.rules li::before{content:"●";position:absolute;left:4px;color:#E0BB00;font-size:9px;top:2px}
+.rules .hot::before{color:var(--coral)}
+.rules .hot{font-weight:700;color:var(--coral)}
+
+label{display:block;font-size:14px;font-weight:700;margin:16px 0 6px}
+label .req{color:var(--coral)}
+input,select,textarea{
+  width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;
+  font-size:16px;font-family:inherit;background:#FBFCFE;color:var(--navy);
+  transition:border .15s;-webkit-appearance:none;appearance:none;
+}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23141414' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--sun);background:#fff}
+.hint{font-size:12.5px;color:var(--grey);margin-top:5px}
+
+/* 名額狀態 */
+.slot-info{
+  display:none;margin-top:8px;padding:10px 14px;border-radius:12px;
+  font-size:14px;font-weight:700;
+}
+.slot-info.ok{display:block;background:#E8F6EF;color:var(--green)}
+.slot-info.full{display:block;background:#FDECEA;color:var(--coral)}
+
+/* ── Button ── */
+.btn{
+  width:100%;margin-top:24px;padding:16px;border:none;border-radius:14px;
+  background:var(--navy);color:#fff;font-size:17px;font-weight:800;cursor:pointer;
+  font-family:inherit;transition:transform .1s,opacity .2s;
+}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* ── Result / states ── */
+.msg-error{
+  display:none;margin-top:14px;padding:12px 14px;border-radius:12px;
+  background:#FDECEA;color:#C0392B;font-size:14px;font-weight:600;
+}
+.success{
+  display:none;text-align:center;padding:36px 20px;
+}
+.success .icon{
+  width:72px;height:72px;border-radius:50%;background:var(--sun);
+  display:flex;align-items:center;justify-content:center;margin:0 auto 16px;
+  font-size:34px;
+}
+.success h2{font-size:22px;font-weight:900}
+.success p{font-size:14.5px;color:#51607A;margin-top:8px}
+.success .notice{
+  margin-top:18px;background:#FFF6DE;border:1.5px dashed var(--sun);
+  border-radius:14px;padding:14px;font-size:14.5px;font-weight:700;color:var(--navy);
+  text-align:left;
+}
+.success .again{
+  margin-top:20px;background:none;border:2px solid var(--navy);color:var(--navy);
+  padding:12px 28px;border-radius:99px;font-size:15px;font-weight:700;cursor:pointer;
+  font-family:inherit;
+}
+
+.loading{text-align:center;padding:50px 0;color:var(--grey);font-size:15px}
+.spinner{
+  width:34px;height:34px;border:4px solid var(--line);border-top-color:var(--sun);
+  border-radius:50%;margin:0 auto 12px;animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spinner{animation-duration:2s}}
+
+.line-btn{
+  display:block;margin-top:20px;padding:14px;border-radius:14px;text-align:center;
+  background:#06C755;color:#fff;font-size:15px;font-weight:800;text-decoration:none;
+}
+.line-btn.in-card{margin-top:16px}
+footer{text-align:center;font-size:12px;color:var(--grey);margin-top:28px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="brand">NID FOR KIDS</div>
+    <h1>請假・補課系統</h1>
+    <div class="sub">和教練一起運動玩耍，缺課也不漏接 🏃</div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="tabs">
+    <button class="tab active" id="tabLeave" onclick="switchTab('leave')">✋ 我要請假</button>
+    <button class="tab" id="tabMakeup" onclick="switchTab('makeup')">🔄 我要補課</button>
+  </div>
+
+  <div class="loading" id="loading">
+    <div class="spinner"></div>載入班級資料中…
+  </div>
+
+  <!-- ═══════════ 請假 ═══════════ -->
+  <div class="card" id="leaveCard" style="display:none">
+    <ul class="rules">
+      <li>請假請於上課日前提出</li>
+      <li>請假後可另外申請補課</li>
+    </ul>
+
+    <label>學員姓名 <span class="req">＊</span></label>
+    <input type="text" id="lv_name" placeholder="孩子的姓名" autocomplete="off">
+
+    <label>家長聯絡方式 <span class="req">＊</span></label>
+    <input type="text" id="lv_contact" placeholder="手機或 LINE ID">
+
+    <label>Email <span class="req">＊</span></label>
+    <input type="email" id="lv_email" placeholder="example@email.com">
+    <div class="hint">系統會寄送申請確認信，作為請假證明</div>
+
+    <label>上課班級 <span class="req">＊</span></label>
+    <select id="lv_class"><option value="">請選擇班級</option></select>
+
+    <label>請假日期 <span class="req">＊</span></label>
+    <select id="lv_date"><option value="">請先選擇班級</option></select>
+
+    <label>請假原因（選填）</label>
+    <input type="text" id="lv_reason" placeholder="例：家庭旅遊、身體不適">
+
+    <div class="msg-error" id="lv_error"></div>
+    <button class="btn" id="lv_btn" onclick="submitLeave()">送出請假申請</button>
+  </div>
+
+  <!-- ═══════════ 補課 ═══════════ -->
+  <div class="card" id="makeupCard" style="display:none">
+    <ul class="rules">
+      <li>可補到本期<b>同類型課程</b>的其他班次</li>
+      <li>每位學員本期最多補 <b>6 堂</b></li>
+      <li>補課須在<b>當期最後一堂課前</b>完成</li>
+      <li>補課須於<b>前一天</b>提出，方便教練安排課程</li>
+      <li>每堂課補課名額有限，額滿無法選擇</li>
+      <li class="hot">預約完成後，請務必向教練確認當天集合地點（會依天氣調整）</li>
+    </ul>
+
+    <label>學員姓名 <span class="req">＊</span></label>
+    <input type="text" id="mk_name" placeholder="孩子的姓名" autocomplete="off">
+
+    <label>家長聯絡方式 <span class="req">＊</span></label>
+    <input type="text" id="mk_contact" placeholder="手機或 LINE ID">
+
+    <label>Email <span class="req">＊</span></label>
+    <input type="email" id="mk_email" placeholder="example@email.com">
+    <div class="hint">系統會寄送預約確認信，作為補課證明</div>
+
+    <label>原班級 <span class="req">＊</span></label>
+    <select id="mk_from"><option value="">請選擇原本的班級</option></select>
+
+    <label>缺課日期 <span class="req">＊</span></label>
+    <select id="mk_missed"><option value="">請先選擇原班級</option></select>
+
+    <label>想補課的班次 <span class="req">＊</span></label>
+    <select id="mk_to" onchange="renderMakeupDates()"><option value="">請先選擇原班級</option></select>
+    <div class="hint">僅顯示同類型課程的班次</div>
+
+    <label>補課日期 <span class="req">＊</span></label>
+    <select id="mk_date" onchange="showSlot()"><option value="">請先選擇補課班級</option></select>
+    <div class="slot-info" id="slotInfo"></div>
+
+    <div class="msg-error" id="mk_error"></div>
+    <button class="btn" id="mk_btn" onclick="submitMakeup()">送出補課預約</button>
+  </div>
+
+  <!-- ═══════════ 成功畫面 ═══════════ -->
+  <div class="card success" id="successCard">
+    <div class="icon" id="sc_icon">✅</div>
+    <h2 id="sc_title">申請完成！</h2>
+    <p id="sc_desc"></p>
+    <div class="notice" id="sc_notice" style="display:none">
+      📍 每次集合地點會依天氣調整，<br>上課前請務必向教練確認當天集合地點！
+    </div>
+    <a class="line-btn in-card" id="lineBtn2" href="#" target="_blank" rel="noopener">💬 有問題？詢問官方 LINE</a>
+    <button class="again" onclick="resetAll()">回到系統</button>
+  </div>
+
+  <a class="line-btn" id="lineBtn" href="#" target="_blank" rel="noopener">
+    💬 有任何問題？加入 NID For Kids 官方 LINE
+  </a>
+
+  <footer>NID For Kids © <span id="yr"></span></footer>
+</div>
+
+<script>
+/* ═══════════ 設定：貼上你的 Apps Script 網頁應用程式網址 ═══════════ */
+/* NID For Kids 官方 LINE 連結（換成你們的 lin.ee 或 line.me 網址） */
+const LINE_URL = 'https://lin.ee/PbnzLWp';
+
+const API_URL = 'https://script.google.com/macros/s/AKfycbwLSCWOm-C0fMI1B7Yut-He0cdfg_kdmxdOkxsgHuQRPsCmfwY9i6GNtVILB6rMBMS5/exec';
+
+let DB = null; // { classes, bookings, capacity, deadlineDays, makeupLimit, today }
+document.getElementById('yr').textContent = new Date().getFullYear();
+document.getElementById('lineBtn').href = LINE_URL;
+document.getElementById('lineBtn2').href = LINE_URL;
+
+const wdName = {1:'一',2:'二',3:'三',4:'四',5:'五',6:'六',7:'日'};
+
+// ── 載入班級 ──
+async function loadData(){
+  try{
+    const res = await fetch(API_URL + '?action=getClasses');
+    DB = await res.json();
+    if(!DB.ok) throw new Error();
+    initSelects();
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('leaveCard').style.display = 'block';
+  }catch(e){
+    document.getElementById('loading').innerHTML = '載入失敗，請重新整理頁面 🙏';
+  }
+}
+
+function classLabel(c){
+  return c.name + '｜週' + wdName[c.weekday] + ' ' + c.time + (c.area ? '｜' + c.area : '');
+}
+
+function initSelects(){
+  const opts = DB.classes.map(c => `<option value="${c.id}">${classLabel(c)}</option>`).join('');
+  ['lv_class','mk_from'].forEach(id=>{
+    document.getElementById(id).insertAdjacentHTML('beforeend', opts);
+  });
+  document.getElementById('lv_class').addEventListener('change', ()=>renderClassDates('lv_class','lv_date', false));
+  document.getElementById('mk_from').addEventListener('change', ()=>{
+    renderClassDates('mk_from','mk_missed', true);
+    renderSameTypeOptions();
+  });
+}
+
+/** 補課班次：只列出與原班級同類型的班次 */
+function renderSameTypeOptions(){
+  const fromId = document.getElementById('mk_from').value;
+  const el = document.getElementById('mk_to');
+  el.innerHTML = '<option value="">請選擇補課班次</option>';
+  document.getElementById('mk_date').innerHTML = '<option value="">請先選擇補課班次</option>';
+  document.getElementById('slotInfo').className = 'slot-info';
+  const fromCls = DB.classes.find(c => c.id === fromId);
+  if(!fromCls) return;
+  DB.classes.filter(c => c.type === fromCls.type).forEach(c=>{
+    el.insertAdjacentHTML('beforeend', `<option value="${c.id}">${classLabel(c)}</option>`);
+  });
+}
+
+/** 產生某班級的上課日期選項（依星期推算，至當期最後一堂止） */
+function classDates(cls, fromToday){
+  const dates = [];
+  const start = new Date(DB.today + 'T00:00:00');
+  const past = new Date(start); past.setDate(past.getDate() - 90); // 缺課日期可回溯 90 天
+  const end = cls.lastDate ? new Date(cls.lastDate + 'T00:00:00') : new Date(start.getTime() + 120*86400000);
+  let d = fromToday ? past : new Date(start);
+  while(d <= end){
+    const wd = d.getDay() === 0 ? 7 : d.getDay();
+    if(wd === cls.weekday) dates.push(d.toISOString().slice(0,10));
+    d = new Date(d.getTime() + 86400000);
+  }
+  return dates;
+}
+
+function renderClassDates(selId, dateId, allowPast){
+  const cid = document.getElementById(selId).value;
+  const el = document.getElementById(dateId);
+  el.innerHTML = '<option value="">請選擇日期</option>';
+  const cls = DB.classes.find(c => c.id === cid);
+  if(!cls) return;
+  classDates(cls, allowPast).forEach(ds=>{
+    el.insertAdjacentHTML('beforeend', `<option value="${ds}">${ds}（週${wdName[cls.weekday]}）</option>`);
+  });
+}
+
+/** 補課日期：明天起 → 當期最後一堂，並顯示剩餘名額 */
+function renderMakeupDates(){
+  const cid = document.getElementById('mk_to').value;
+  const el = document.getElementById('mk_date');
+  el.innerHTML = '<option value="">請選擇補課日期</option>';
+  document.getElementById('slotInfo').className = 'slot-info';
+  const cls = DB.classes.find(c => c.id === cid);
+  if(!cls) return;
+
+  const min = new Date(DB.today + 'T00:00:00');
+  min.setDate(min.getDate() + (DB.deadlineDays || 1)); // 前一天申請 → 最早明天
+
+  const cap = cls.cap != null ? cls.cap : DB.capacity;
+  classDates(cls, false).forEach(ds=>{
+    if(new Date(ds + 'T00:00:00') < min) return;
+    const used = DB.bookings[cid + '|' + ds] || 0;
+    const left = cap - used;
+    const label = `${ds}（週${wdName[cls.weekday]}）` + (left <= 0 ? '｜已額滿' : `｜剩 ${left} 名`);
+    el.insertAdjacentHTML('beforeend', `<option value="${ds}" ${left<=0?'disabled':''}>${label}</option>`);
+  });
+}
+
+function showSlot(){
+  const cid = document.getElementById('mk_to').value;
+  const ds = document.getElementById('mk_date').value;
+  const box = document.getElementById('slotInfo');
+  if(!cid || !ds){ box.className='slot-info'; return; }
+  const cls = DB.classes.find(c => c.id === cid);
+  const cap = cls && cls.cap != null ? cls.cap : DB.capacity;
+  const used = DB.bookings[cid + '|' + ds] || 0;
+  const left = cap - used;
+  box.className = 'slot-info ' + (left > 0 ? 'ok' : 'full');
+  box.textContent = left > 0 ? `✔ 這堂還有 ${left} 個補課名額` : '✘ 這堂補課名額已滿';
+}
+
+// ── Tabs ──
+function switchTab(t){
+  document.getElementById('successCard').style.display = 'none';
+  document.getElementById('tabLeave').classList.toggle('active', t==='leave');
+  document.getElementById('tabMakeup').classList.toggle('active', t==='makeup');
+  document.getElementById('leaveCard').style.display = t==='leave' ? 'block' : 'none';
+  document.getElementById('makeupCard').style.display = t==='makeup' ? 'block' : 'none';
+}
+
+// ── 提交 ──
+function err(id, msg){
+  const el = document.getElementById(id);
+  el.textContent = msg; el.style.display = msg ? 'block' : 'none';
+}
+
+async function post(payload){
+  const res = await fetch(API_URL, {
+    method:'POST',
+    headers:{'Content-Type':'text/plain;charset=utf-8'}, // 避免 CORS preflight
+    body: JSON.stringify(payload)
+  });
+  return res.json();
+}
+
+async function submitLeave(){
+  err('lv_error','');
+  const p = {
+    type:'leave',
+    name: v('lv_name'), contact: v('lv_contact'), email: v('lv_email'),
+    classId: v('lv_class'), date: v('lv_date'), reason: v('lv_reason'),
+  };
+  if(!p.name || !p.contact || !p.email || !p.classId || !p.date) return err('lv_error','請填寫所有必填欄位');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email)) return err('lv_error','Email 格式不正確');
+
+  const btn = document.getElementById('lv_btn');
+  btn.disabled = true; btn.textContent = '送出中…';
+  try{
+    const r = await post(p);
+    if(!r.ok) return err('lv_error', r.error);
+    showSuccess('✋','請假申請完成！',
+      `${p.name} 的請假已登記（${p.date}）。若需要補課，可切換至「我要補課」申請。`, false);
+  }catch(e){ err('lv_error','連線失敗，請稍後再試'); }
+  finally{ btn.disabled = false; btn.textContent = '送出請假申請'; }
+}
+
+async function submitMakeup(){
+  err('mk_error','');
+  const p = {
+    type:'makeup',
+    name: v('mk_name'), contact: v('mk_contact'), email: v('mk_email'),
+    fromClassId: v('mk_from'), missedDate: v('mk_missed'),
+    toClassId: v('mk_to'), makeupDate: v('mk_date'),
+  };
+  if(!p.name || !p.contact || !p.email || !p.fromClassId || !p.missedDate || !p.toClassId || !p.makeupDate)
+    return err('mk_error','請填寫所有必填欄位');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email)) return err('mk_error','Email 格式不正確');
+
+  const btn = document.getElementById('mk_btn');
+  btn.disabled = true; btn.textContent = '送出中…';
+  try{
+    const r = await post(p);
+    if(!r.ok) return err('mk_error', r.error);
+    showSuccess('🔄','補課預約成功！',
+      `已為 ${p.name} 預約：${r.detail.className}（${r.detail.date}，${r.detail.time}）`, true);
+    // 更新本地名額
+    const key = p.toClassId + '|' + p.makeupDate;
+    DB.bookings[key] = (DB.bookings[key] || 0) + 1;
+  }catch(e){ err('mk_error','連線失敗，請稍後再試'); }
+  finally{ btn.disabled = false; btn.textContent = '送出補課預約'; }
+}
+
+function v(id){ return document.getElementById(id).value.trim(); }
+
+function showSuccess(icon, title, desc, showNotice){
+  document.getElementById('leaveCard').style.display = 'none';
+  document.getElementById('makeupCard').style.display = 'none';
+  document.getElementById('sc_icon').textContent = icon;
+  document.getElementById('sc_title').textContent = title;
+  document.getElementById('sc_desc').textContent = desc;
+  document.getElementById('sc_notice').style.display = showNotice ? 'block' : 'none';
+  document.getElementById('successCard').style.display = 'block';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function resetAll(){
+  document.querySelectorAll('input').forEach(i=>i.value='');
+  document.querySelectorAll('select').forEach(s=>s.selectedIndex=0);
+  document.getElementById('slotInfo').className='slot-info';
+  document.getElementById('successCard').style.display='none';
+  switchTab('leave');
+}
+
+loadData();
+</script>
+</body>
+</html>
